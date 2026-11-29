@@ -1,0 +1,10 @@
+name: add_to_cart
+inputs:
+  product: {required: true}
+steps:
+  - {op: click, target: {role: button, name: '加入购物车：${inputs.product}'}}
+success:
+  - {op: text, target: {role: status}, value: '${inputs.product}'}
+outputs:
+  product: '${inputs.product}'
+evidence: {screenshot: true, trace: true}

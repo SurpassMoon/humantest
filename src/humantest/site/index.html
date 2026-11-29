@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>humantest 示例商店</title>
+<style>
+  body { max-width: 38rem; margin: 4rem auto; padding: 0 1.25rem; font: 1rem/1.6 system-ui, sans-serif; color: #202d39; background: #f1f5f5 }
+  main { background: white; border: 1px solid #dae2e4; padding: 2rem; border-radius: .75rem }
+  label { display: block; margin-top: .8rem }
+  input, button { font: inherit; padding: .35rem .65rem; margin: .25rem 0 }
+  button { cursor: pointer }
+  ul { padding-left: 1.4rem }
+  li { padding: .5rem 0 }
+</style>
+<main>
+  <section id="login">
+    <h1>登录</h1>
+    <form>
+      <label for="user">用户名</label><input id="user" required autocomplete="username">
+      <label for="password">密码</label><input id="password" type="password" required autocomplete="current-password">
+      <div><button>登录</button></div>
+      <p role="alert" id="login-error"></p>
+    </form>
+  </section>
+  <section id="shop" hidden>
+    <h1>商品列表</h1>
+    <label for="query">搜索商品</label><input id="query" type="search">
+    <ul id="products"></ul>
+    <p role="status" id="cart">购物车为空</p>
+    <button id="checkout-link" disabled>去结账</button>
+  </section>
+  <section id="checkout" hidden>
+    <h1>结账</h1>
+    <p id="summary"></p>
+    <button id="place-order">提交订单</button>
+  </section>
+  <section id="complete" hidden><h1>订单已提交</h1></section>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const products = ["机械键盘", "无线鼠标", "桌面支架"];
+  const cart = [];
+  function show(name) {
+    for (const section of document.querySelectorAll("main > section")) {
+      section.hidden = section.id !== name;
+    }
+    location.hash = name;
+  }
+  function renderProducts() {
+    const list = byId("products");
+    list.replaceChildren();
+    const query = byId("query").value.trim();
+    for (const name of products.filter(product => product.includes(query))) {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.textContent = "加入购物车";
+      button.setAttribute("aria-label", "加入购物车：" + name);
+      button.addEventListener("click", () => {
+        cart.push(name);
+        byId("cart").textContent = "购物车已加入：" + cart.join("、");
+        byId("checkout-link").disabled = false;
+      });
+      item.append(name + " ", button);
+      list.append(item);
+    }
+  }
+  document.querySelector("form").addEventListener("submit", event => {
+    event.preventDefault();
+    if (byId("user").value === "demo" && byId("password").value === "demo123") {
+      byId("password").value = "";
+      show("shop");
+    } else {
+      byId("login-error").textContent = "用户名或密码错误";
+    }
+  });
+  byId("query").addEventListener("input", renderProducts);
+  byId("checkout-link").addEventListener("click", () => {
+    byId("summary").textContent = cart.join("、");
+    show("checkout");
+  });
+  byId("place-order").addEventListener("click", () => show("complete"));
+  renderProducts();
+</script>
+</html>
