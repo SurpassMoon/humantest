@@ -104,9 +104,32 @@ $env:HUMANTEST_API_KEY = 'your-api-key'
 
 配置模型后，runner 可以在非密钥输入的点击或输入操作等待目标超时时，将当前定位器和经过已知密钥值过滤的页面无障碍快照发给模型。只有替换定位器通过可操作性检查才继续执行，并在报告中记录替换。已执行的用户操作不会重放，YAML 文件保持原样。
 
+## 作为智能体技能使用
+
+`skills/humantest/` 是给 Multica 智能体直接调用本工具的 skill，包含了什么时候用、开跑前的安全检查、命令模板、动作编写摘要和失败定位方法。它只封装调用约定，runner 仍以本仓库为准。
+
+`scripts/` 下的辅助脚本可按需使用：
+
+```powershell
+# 首次准备环境（建 venv、装依赖和 Chromium），可重复执行
+pwsh -NoProfile -File ./skills/humantest/scripts/setup.ps1
+# 起示例站、跑一条用例、关站并打印结论
+pwsh -NoProfile -File ./skills/humantest/scripts/run-demo-case.ps1 -Case cases/login.yaml
+# 对已有目标跑用例；非本机地址需确认后显式加 -AllowNonLocal
+pwsh -NoProfile -File ./skills/humantest/scripts/run-case.ps1 -Case cases/login.yaml -Url https://staging.example.com/ -Fast -AllowNonLocal
+```
+
+把 skill 导入 Multica 工作区时，把目录打成 zip 再导入：
+
+```powershell
+Compress-Archive -Path ./skills/humantest/* -DestinationPath ./humantest-skill.zip -Force
+& "$env:MULTICA_CLI_PATH" skill import --file ./humantest-skill.zip --output json
+```
+
 ## 目录
 
 - `actions/` 放可复用的业务动作。
 - `cases/` 放基于动作组合的示例用例。
+- `skills/humantest/` 是封装本工具的智能体 skill，含 `SKILL.md` 和 `scripts/` 辅助脚本。
 - `src/humantest/` 包含 CLI、runner、模型适配和 `site/` 静态示例站。
 - `tests/` 包含 YAML、参数、输出传递、断言、错误证据和本地浏览器测试。
