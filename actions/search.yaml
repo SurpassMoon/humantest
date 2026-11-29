@@ -1,0 +1,10 @@
+name: search
+inputs:
+  keyword: {required: true}
+steps:
+  - {op: type, target: {role: searchbox, name: 搜索商品}, value: '${inputs.keyword}'}
+success:
+  - {op: visible, target: {role: button, name: '加入购物车：${inputs.keyword}'}}
+outputs:
+  product: '${inputs.keyword}'
+evidence: {screenshot: true, trace: true}

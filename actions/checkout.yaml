@@ -1,0 +1,10 @@
+name: checkout
+inputs: {}
+steps:
+  - {op: click, target: {role: button, name: 去结账}}
+  - {op: click, target: {role: button, name: 提交订单}}
+success:
+  - {op: url, value: '**/#complete'}
+  - {op: visible, target: {role: heading, name: 订单已提交}}
+outputs: {}
+evidence: {screenshot: true, trace: true}

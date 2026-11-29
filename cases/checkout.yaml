@@ -1,0 +1,9 @@
+name: 完整下单
+steps:
+  - use: login
+    with: {user: '${QA_USER}', password: '${QA_PASS}'}
+  - use: search
+    with: {keyword: 机械键盘}
+  - use: add_to_cart
+    with: {product: '${outputs.search.product}'}
+  - use: checkout

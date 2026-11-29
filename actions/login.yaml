@@ -1,0 +1,13 @@
+name: login
+inputs:
+  user: {required: true, secret: true}
+  password: {required: true, secret: true}
+steps:
+  - {op: goto, value: "."}
+  - {op: type, target: {label: 用户名}, value: '${inputs.user}'}
+  - {op: type, target: {label: 密码}, value: '${inputs.password}'}
+  - {op: click, target: {role: button, name: 登录}}
+success:
+  - {op: visible, target: {role: heading, name: 商品列表}}
+outputs: {}
+evidence: {screenshot: true, trace: true}

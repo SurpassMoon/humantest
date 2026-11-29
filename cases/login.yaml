@@ -1,0 +1,4 @@
+name: 登录
+steps:
+  - use: login
+    with: {user: '${QA_USER}', password: '${QA_PASS}'}
